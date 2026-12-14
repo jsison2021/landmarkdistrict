@@ -909,6 +909,9 @@ h1 em, h2 em, .res-hero-line em {
   transition: border-color 0.25s var(--ease);
 }
 .email-form:focus-within { border-bottom-color: var(--c-brick); }
+.email-form { flex-wrap: wrap; }
+.email-form .turnstile { flex-basis: 100%; }
+.turnstile:empty { display: none; }
 .email-form input {
   flex: 1;
   min-width: 0;

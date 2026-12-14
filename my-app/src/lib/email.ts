@@ -45,7 +45,11 @@ async function confirmVisitor(template: TemplateAlias, to: string, variables: Va
 
 type LeasingInquiry = { name: string; email: string; phone?: string; message?: string };
 
-export async function sendLeasingInquiry({ name, email, phone, message }: LeasingInquiry) {
+// A confirmation goes to whatever address the visitor typed, so a bot can aim it at a stranger. It is sent only when
+// the submission passed the Turnstile check (see src/lib/turnstile.ts); otherwise only the team is emailed.
+type Options = { confirmVisitor: boolean };
+
+export async function sendLeasingInquiry({ name, email, phone, message }: LeasingInquiry, options: Options) {
   const visitorMessage = message ?? 'No message included.';
   await notifyTeam('leasing-inquiry', {
     VISITOR_NAME: name,
@@ -53,10 +57,12 @@ export async function sendLeasingInquiry({ name, email, phone, message }: Leasin
     VISITOR_PHONE: phone ?? 'Not given',
     VISITOR_MESSAGE: visitorMessage,
   }, email, `Leasing inquiry from ${name}`);
-  await confirmVisitor('leasing-confirmation', email, { VISITOR_NAME: name, VISITOR_MESSAGE: visitorMessage });
+  if (options.confirmVisitor) {
+    await confirmVisitor('leasing-confirmation', email, { VISITOR_NAME: name, VISITOR_MESSAGE: visitorMessage });
+  }
 }
 
-export async function sendResidencesSignup(email: string) {
+export async function sendResidencesSignup(email: string, options: Options) {
   await notifyTeam('residences-signup', { VISITOR_EMAIL: email }, email);
-  await confirmVisitor('residences-confirmation', email);
+  if (options.confirmVisitor) await confirmVisitor('residences-confirmation', email);
 }
