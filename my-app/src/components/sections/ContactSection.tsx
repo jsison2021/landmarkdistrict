@@ -4,11 +4,18 @@ import { useActionState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, Phone } from 'lucide-react';
 import { submitContact, type FormState } from '@/app/actions';
+import Turnstile from '@/components/forms/Turnstile';
+import { useFillTimer } from '@/components/forms/useFillTimer';
 
 const initial: FormState = { status: 'idle' };
 
 export default function ContactSection() {
   const [state, action, pending] = useActionState(submitContact, initial);
+  const stampFillTime = useFillTimer();
+  const send = (formData: FormData) => {
+    stampFillTime(formData);
+    action(formData);
+  };
 
   return (
     <section id="contact" className="contact" data-theme="dark">
@@ -38,7 +45,7 @@ export default function ContactSection() {
             Thank you. We&apos;ll be in touch soon.
           </div>
         ) : (
-          <form className="contact-form" action={action} data-reveal style={{ '--d': '0.15s' }}>
+          <form className="contact-form" action={send} data-reveal style={{ '--d': '0.15s' }}>
             <p hidden>
               <label>Leave this empty: <input name="company_website" tabIndex={-1} autoComplete="off" /></label>
             </p>
@@ -60,6 +67,7 @@ export default function ContactSection() {
               <label htmlFor="contact-message">Tell us about your interest</label>
               <textarea id="contact-message" name="message" rows={4} />
             </div>
+            <Turnstile resetKey={state.status === 'error' ? state : undefined} />
             {state.status === 'error' && (
               <div className="form-error" role="alert">{state.message}</div>
             )}

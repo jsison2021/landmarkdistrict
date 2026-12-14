@@ -4,6 +4,8 @@ import { useActionState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check } from 'lucide-react';
 import { joinResidencesList, type FormState } from '@/app/actions';
+import Turnstile from '@/components/forms/Turnstile';
+import { useFillTimer } from '@/components/forms/useFillTimer';
 
 const initial: FormState = { status: 'idle' };
 
@@ -15,6 +17,11 @@ const POINTS = [
 
 export default function ResidencesSection() {
   const [state, action, pending] = useActionState(joinResidencesList, initial);
+  const stampFillTime = useFillTimer();
+  const send = (formData: FormData) => {
+    stampFillTime(formData);
+    action(formData);
+  };
 
   return (
     <section id="residences" className="residences" data-theme="dark">
@@ -38,7 +45,7 @@ export default function ResidencesSection() {
             </div>
           ) : (
             <>
-              <form className="email-form" action={action} data-reveal style={{ '--d': '0.3s' }}>
+              <form className="email-form" action={send} data-reveal style={{ '--d': '0.3s' }}>
                 <p hidden>
                   <label>Leave this empty: <input name="company_website" tabIndex={-1} autoComplete="off" /></label>
                 </p>
@@ -48,6 +55,7 @@ export default function ResidencesSection() {
                   {pending ? 'Sending…' : 'Notify me'}
                   {!pending && <ArrowRight aria-hidden="true" size={18} strokeWidth={1.75} />}
                 </button>
+                <Turnstile resetKey={state.status === 'error' ? state : undefined} />
               </form>
               {state.status === 'error' && (
                 <div className="form-error" role="alert">{state.message}</div>

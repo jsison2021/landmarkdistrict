@@ -45,7 +45,7 @@ export default function PrivacyPage() {
 
       <h2>How we use it</h2>
       <ul>
-        <li>To reply to your inquiry and send you a confirmation that we received it.</li>
+        <li>To reply to your inquiry, and when our spam check is on, to confirm that we received it.</li>
         <li>To tell people on the residences interest list about floorplans and availability.</li>
         <li>To operate, maintain and protect the website, including preventing spam and abuse.</li>
         <li>To meet legal obligations.</li>
@@ -59,6 +59,9 @@ export default function PrivacyPage() {
       <ul>
         <li><strong>Vercel</strong> hosts the website.</li>
         <li><strong>Resend</strong> delivers the emails sent from our forms.</li>
+        {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
+          <li><strong>Cloudflare</strong> checks form submissions for automated spam with Turnstile.</li>
+        )}
         <li><strong>Google</strong> provides the map in the Location section.</li>
       </ul>
       <p>

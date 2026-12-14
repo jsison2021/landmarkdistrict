@@ -1,7 +1,10 @@
 'use server';
 
+import { headers } from 'next/headers';
 import { z } from 'zod';
 import { sendLeasingInquiry, sendResidencesSignup } from '@/lib/email';
+import { messageLooksRandom, nameLooksRandom, sentTooFast } from '@/lib/bot-signals';
+import { checkTurnstile, type TurnstileResult } from '@/lib/turnstile';
 
 export type FormState = { status: 'idle' | 'success' | 'error'; message?: string };
 
@@ -19,15 +22,41 @@ const residencesSchema = z.object({
   email: z.email('Please enter a valid email address.').max(200),
 });
 
-const isBot = (formData: FormData) => Boolean(formData.get('company_website'));
-
 const field = (formData: FormData, key: string) => {
   const v = formData.get(key);
   return typeof v === 'string' ? v : undefined;
 };
 
+// Bots are told the form went through, so they have no reason to adapt. Nothing is emailed.
+const SILENT_SUCCESS: FormState = { status: 'success' };
+const CHECK_FAILED: FormState = {
+  status: 'error',
+  message: 'We couldn’t confirm you’re not a bot. Please try again, or give us a call.',
+};
+
+type BotCheck = { blocked: FormState } | { blocked: null; turnstile: TurnstileResult };
+
+async function checkForBots(formData: FormData, form: string): Promise<BotCheck> {
+  if (field(formData, 'company_website')) {
+    console.info(`Blocked ${form} submission: honeypot filled`);
+    return { blocked: SILENT_SUCCESS };
+  }
+  if (sentTooFast(field(formData, 'form_elapsed_ms'))) {
+    console.info(`Blocked ${form} submission: sent too fast or without the page's timer`);
+    return { blocked: SILENT_SUCCESS };
+  }
+  const ip = (await headers()).get('x-forwarded-for')?.split(',')[0]?.trim();
+  const turnstile = await checkTurnstile(field(formData, 'cf-turnstile-response'), ip);
+  if (turnstile === 'failed') {
+    console.info(`Blocked ${form} submission: Turnstile check failed`);
+    return { blocked: CHECK_FAILED };
+  }
+  return { blocked: null, turnstile };
+}
+
 export async function submitContact(_prev: FormState, formData: FormData): Promise<FormState> {
-  if (isBot(formData)) return { status: 'success' };
+  const bot = await checkForBots(formData, 'contact');
+  if (bot.blocked) return bot.blocked;
 
   const parsed = contactSchema.safeParse({
     name: field(formData, 'name'),
@@ -40,8 +69,13 @@ export async function submitContact(_prev: FormState, formData: FormData): Promi
   }
 
   const { name, email, phone, message } = parsed.data;
+  if (nameLooksRandom(name) || messageLooksRandom(message)) {
+    console.info('Blocked contact submission: randomly generated name or message');
+    return SILENT_SUCCESS;
+  }
+
   try {
-    await sendLeasingInquiry({ name, email, phone, message });
+    await sendLeasingInquiry({ name, email, phone, message }, { confirmVisitor: bot.turnstile === 'passed' });
     return { status: 'success' };
   } catch (err) {
     console.error('Contact form failed', err);
@@ -50,7 +84,8 @@ export async function submitContact(_prev: FormState, formData: FormData): Promi
 }
 
 export async function joinResidencesList(_prev: FormState, formData: FormData): Promise<FormState> {
-  if (isBot(formData)) return { status: 'success' };
+  const bot = await checkForBots(formData, 'residences');
+  if (bot.blocked) return bot.blocked;
 
   const parsed = residencesSchema.safeParse({ email: field(formData, 'email') });
   if (!parsed.success) {
@@ -58,7 +93,7 @@ export async function joinResidencesList(_prev: FormState, formData: FormData): 
   }
 
   try {
-    await sendResidencesSignup(parsed.data.email);
+    await sendResidencesSignup(parsed.data.email, { confirmVisitor: bot.turnstile === 'passed' });
     return { status: 'success' };
   } catch (err) {
     console.error('Residences form failed', err);
