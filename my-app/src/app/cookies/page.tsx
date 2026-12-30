@@ -1,13 +1,13 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import LegalPage from '@/components/legal/LegalPage';
+import { pageMetadata } from '@/lib/metadata';
 import { SITE_NAME } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: '/cookies',
   title: `Cookie Policy | ${SITE_NAME}`,
   description: `${SITE_NAME} does not set cookies of its own. Here is the one third-party service that may.`,
-  alternates: { canonical: '/cookies' },
-};
+});
 
 export default function CookiesPage() {
   return (

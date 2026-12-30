@@ -1,13 +1,13 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import LegalPage from '@/components/legal/LegalPage';
+import { pageMetadata } from '@/lib/metadata';
 import { SITE_NAME } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: '/privacy',
   title: `Privacy Policy | ${SITE_NAME}`,
   description: `How ${SITE_NAME} collects, uses and protects the information you share through landmarkdistrict.com.`,
-  alternates: { canonical: '/privacy' },
-};
+});
 
 export default function PrivacyPage() {
   return (

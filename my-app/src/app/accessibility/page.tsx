@@ -1,13 +1,13 @@
-import type { Metadata } from 'next';
 import LegalPage from '@/components/legal/LegalPage';
 import { CONTACT, LEGAL_UPDATED } from '@/lib/legal';
+import { pageMetadata } from '@/lib/metadata';
 import { SITE_NAME } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: '/accessibility',
   title: `Accessibility | ${SITE_NAME}`,
   description: `${SITE_NAME} is committed to a website everyone can use. Our accessibility standard, what we have done, and how to reach us.`,
-  alternates: { canonical: '/accessibility' },
-};
+});
 
 export default function AccessibilityPage() {
   return (

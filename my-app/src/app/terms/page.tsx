@@ -1,13 +1,13 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import LegalPage from '@/components/legal/LegalPage';
+import { pageMetadata } from '@/lib/metadata';
 import { SITE_NAME } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: '/terms',
   title: `Terms of Use | ${SITE_NAME}`,
   description: `The terms that apply when you use landmarkdistrict.com, the website for ${SITE_NAME} in Old Louisville.`,
-  alternates: { canonical: '/terms' },
-};
+});
 
 export default function TermsPage() {
   return (

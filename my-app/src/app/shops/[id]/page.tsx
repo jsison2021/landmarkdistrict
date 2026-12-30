@@ -7,6 +7,7 @@ import Footer from '@/components/layout/Footer';
 import {
   categoryOf, directionsUrl, getShop, shopPath, shops, streetOf, telHref, websiteLabel,
 } from '@/lib/shops';
+import { pageMetadata } from '@/lib/metadata';
 import { SITE_NAME } from '@/lib/site';
 import { tenantJsonLd } from '@/lib/structured-data';
 
@@ -25,13 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${shop.name} | ${SITE_NAME}, Old Louisville`;
   const details = ['Address', shop.phone && 'phone', shop.website && 'website'].filter(Boolean).join(', ');
   const description = `${shop.name} is ${categoryOf(shop.category).noun} at ${where} in Old Louisville, part of ${SITE_NAME} at 4th & Oak. ${details} and directions.`;
-  return {
-    title,
-    description,
-    alternates: { canonical: shopPath(shop) },
-    openGraph: { type: 'website', url: shopPath(shop), title, description },
-    twitter: { title, description },
-  };
+  return pageMetadata({ path: shopPath(shop), title, description });
 }
 
 export default async function TenantPage({ params }: Props) {
