@@ -6,7 +6,10 @@ import { sendLeasingInquiry, sendResidencesSignup } from '@/lib/email';
 import { messageLooksRandom, nameLooksRandom, sentTooFast } from '@/lib/bot-signals';
 import { checkTurnstile, type TurnstileResult } from '@/lib/turnstile';
 
-export type FormState = { status: 'idle' | 'success' | 'error'; message?: string };
+type FormValues = Partial<Record<'name' | 'email' | 'phone' | 'message', string>>;
+
+// values hands back what the visitor typed, because React clears a form once its action finishes.
+export type FormState = { status: 'idle' | 'success' | 'error'; message?: string; values?: FormValues };
 
 const optional = (max: number) =>
   z.string().trim().max(max).optional().transform((v) => v || undefined);
@@ -36,7 +39,9 @@ const CHECK_FAILED: FormState = {
 
 type BotCheck = { blocked: FormState } | { blocked: null; turnstile: TurnstileResult };
 
-async function checkForBots(formData: FormData, form: string): Promise<BotCheck> {
+const fail = (message: string, values: FormValues): FormState => ({ status: 'error', message, values });
+
+async function checkForBots(formData: FormData, form: string, values: FormValues): Promise<BotCheck> {
   if (field(formData, 'company_website')) {
     console.info(`Blocked ${form} submission: honeypot filled`);
     return { blocked: SILENT_SUCCESS };
@@ -49,23 +54,24 @@ async function checkForBots(formData: FormData, form: string): Promise<BotCheck>
   const turnstile = await checkTurnstile(field(formData, 'cf-turnstile-response'), ip);
   if (turnstile === 'failed') {
     console.info(`Blocked ${form} submission: Turnstile check failed`);
-    return { blocked: CHECK_FAILED };
+    return { blocked: { ...CHECK_FAILED, values } };
   }
   return { blocked: null, turnstile };
 }
 
 export async function submitContact(_prev: FormState, formData: FormData): Promise<FormState> {
-  const bot = await checkForBots(formData, 'contact');
-  if (bot.blocked) return bot.blocked;
-
-  const parsed = contactSchema.safeParse({
+  const values: FormValues = {
     name: field(formData, 'name'),
     email: field(formData, 'email'),
     phone: field(formData, 'phone'),
     message: field(formData, 'message'),
-  });
+  };
+  const bot = await checkForBots(formData, 'contact', values);
+  if (bot.blocked) return bot.blocked;
+
+  const parsed = contactSchema.safeParse(values);
   if (!parsed.success) {
-    return { status: 'error', message: parsed.error.issues[0]?.message ?? 'Please check the form and try again.' };
+    return fail(parsed.error.issues[0]?.message ?? 'Please check the form and try again.', values);
   }
 
   const { name, email, phone, message } = parsed.data;
@@ -79,17 +85,18 @@ export async function submitContact(_prev: FormState, formData: FormData): Promi
     return { status: 'success' };
   } catch (err) {
     console.error('Contact form failed', err);
-    return { status: 'error', message: 'Something went wrong. Please try again, or give us a call.' };
+    return fail('Something went wrong. Please try again, or give us a call.', values);
   }
 }
 
 export async function joinResidencesList(_prev: FormState, formData: FormData): Promise<FormState> {
-  const bot = await checkForBots(formData, 'residences');
+  const values: FormValues = { email: field(formData, 'email') };
+  const bot = await checkForBots(formData, 'residences', values);
   if (bot.blocked) return bot.blocked;
 
-  const parsed = residencesSchema.safeParse({ email: field(formData, 'email') });
+  const parsed = residencesSchema.safeParse(values);
   if (!parsed.success) {
-    return { status: 'error', message: parsed.error.issues[0]?.message ?? 'Please enter a valid email address.' };
+    return fail(parsed.error.issues[0]?.message ?? 'Please enter a valid email address.', values);
   }
 
   try {
@@ -97,6 +104,6 @@ export async function joinResidencesList(_prev: FormState, formData: FormData): 
     return { status: 'success' };
   } catch (err) {
     console.error('Residences form failed', err);
-    return { status: 'error', message: 'Something went wrong. Please try again.' };
+    return fail('Something went wrong. Please try again.', values);
   }
 }
