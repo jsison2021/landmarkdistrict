@@ -21,7 +21,6 @@
       "name": "Pizza King",
       "logo": "/assets/tenant-logos/pizzaking.webp",
       "address": "416 W Oak St, Louisville, KY 40203",
-      "website": "https://pizzarestaurantlouisville.com/",
       "phone": "(502) 706-4739",
       "category": "restaurants"
     },
@@ -102,7 +101,6 @@
       "name": "Home Center",
       "logo": "/assets/tenant-logos/homestore.webp",
       "address": "1148 S 4th St, Louisville, KY 40203",
-      "website": "https://homecenterky.com/",
       "phone": "(502) 384-5385",
       "category": "retail"
     },
