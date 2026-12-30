@@ -57,7 +57,7 @@ export function siteJsonLd() {
           postalCode: '40203',
           addressCountry: 'US',
         },
-        geo: { '@type': 'GeoCoordinates', latitude: 38.235, longitude: -85.7603667 },
+        geo: { '@type': 'GeoCoordinates', latitude: '38.23500', longitude: '-85.76037' },
         hasMap: 'https://www.google.com/maps?q=38.235,-85.7603667',
         containedInPlace: { '@type': 'Place', name: 'Old Louisville, Louisville, Kentucky' },
         containsPlace: shops.map((s) => ({
