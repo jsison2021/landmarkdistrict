@@ -22,10 +22,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const shop = getShop((await params).id);
   if (!shop) return {};
-  const where = streetOf(shop.address) ?? 'Shops at Landmark District';
+  const street = streetOf(shop.address);
   const title = `${shop.name} | ${SITE_NAME}, Old Louisville`;
   const details = ['Address', shop.phone && 'phone', shop.website && 'website'].filter(Boolean).join(', ');
-  const description = `${shop.name} is ${categoryOf(shop.category).noun} at ${where} in Old Louisville, part of ${SITE_NAME} at 4th & Oak. ${details} and directions.`;
+  const description = `${shop.name} is ${categoryOf(shop.category).noun}${street ? ` at ${street}` : ''} in Old Louisville, part of ${SITE_NAME} at 4th & Oak. ${details} and directions.`;
   return pageMetadata({ path: shopPath(shop), title, description });
 }
 
