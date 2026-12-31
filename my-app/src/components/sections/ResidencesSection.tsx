@@ -50,7 +50,7 @@ export default function ResidencesSection() {
                   <label>Leave this empty: <input name="company_website" tabIndex={-1} autoComplete="off" /></label>
                 </p>
                 <label className="sr-only" htmlFor="residences-email">Email address</label>
-                <input id="residences-email" type="email" name="email" placeholder="your@email.com" autoComplete="email" defaultValue={state.values?.email} required />
+                <input id="residences-email" type="email" name="email" placeholder="your@email.com" autoComplete="email" maxLength={200} defaultValue={state.values?.email} required />
                 <button type="submit" disabled={pending}>
                   {pending ? 'Sending…' : 'Notify me'}
                   {!pending && <ArrowRight aria-hidden="true" size={18} strokeWidth={1.75} />}

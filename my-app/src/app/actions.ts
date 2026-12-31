@@ -11,14 +11,14 @@ type FormValues = Partial<Record<'name' | 'email' | 'phone' | 'message', string>
 // values hands back what the visitor typed, because React clears a form once its action finishes.
 export type FormState = { status: 'idle' | 'success' | 'error'; message?: string; values?: FormValues };
 
-const optional = (max: number) =>
-  z.string().trim().max(max).optional().transform((v) => v || undefined);
+const optional = (max: number, label: string) =>
+  z.string().trim().max(max, `Please shorten your ${label} to ${max} characters or fewer.`).optional().transform((v) => v || undefined);
 
 const contactSchema = z.object({
-  name: z.string().trim().min(1, 'Please add your name.').max(120),
+  name: z.string().trim().min(1, 'Please add your name.').max(120, 'Please shorten your name to 120 characters or fewer.'),
   email: z.email('Please enter a valid email address.').max(200),
-  phone: optional(40),
-  message: optional(5000),
+  phone: optional(40, 'phone number'),
+  message: optional(5000, 'message'),
 });
 
 const residencesSchema = z.object({

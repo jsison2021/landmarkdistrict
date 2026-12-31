@@ -52,20 +52,20 @@ export default function ContactSection() {
             <div className="contact-row">
               <div className="contact-field">
                 <label htmlFor="contact-name">Name</label>
-                <input id="contact-name" type="text" name="name" autoComplete="name" defaultValue={state.values?.name} required />
+                <input id="contact-name" type="text" name="name" autoComplete="name" maxLength={120} defaultValue={state.values?.name} required />
               </div>
               <div className="contact-field">
                 <label htmlFor="contact-email">Email</label>
-                <input id="contact-email" type="email" name="email" autoComplete="email" defaultValue={state.values?.email} required />
+                <input id="contact-email" type="email" name="email" autoComplete="email" maxLength={200} defaultValue={state.values?.email} required />
               </div>
             </div>
             <div className="contact-field">
               <label htmlFor="contact-phone">Phone (optional)</label>
-              <input id="contact-phone" type="tel" name="phone" autoComplete="tel" defaultValue={state.values?.phone} />
+              <input id="contact-phone" type="tel" name="phone" autoComplete="tel" maxLength={40} defaultValue={state.values?.phone} />
             </div>
             <div className="contact-field">
               <label htmlFor="contact-message">Tell us about your interest</label>
-              <textarea id="contact-message" name="message" rows={4} defaultValue={state.values?.message} />
+              <textarea id="contact-message" name="message" rows={4} maxLength={5000} defaultValue={state.values?.message} />
             </div>
             <Turnstile resetKey={state.status === 'error' ? state : undefined} />
             {state.status === 'error' && (
