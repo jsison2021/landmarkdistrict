@@ -88,7 +88,7 @@ export default function Navigation() {
     >
       <div className="nav-bar">
         <a className="nav-brand" href="/#hero" onClick={go('hero')}>
-          <img src="/assets/tenant-logos/logo.webp" alt="" className="nav-logo" width="20" height="30" />
+          <img src="/assets/tenant-logos/logo-nav.webp" alt="" className="nav-logo" width="20" height="30" />
           <span className="nav-wordmark">
             <span className="nav-prefix">Shops at</span>
             <span className="nav-title">Landmark District</span>

@@ -5,6 +5,12 @@ import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { renderHalftone } from '@/lib/halftone';
 
 const ARCHIVE = '/assets/tenant-logos/archive_building.webp';
+const ARCHIVE_SET = [800, 1200]
+  .map((w) => `/assets/tenant-logos/archive_building-${w}.webp ${w}w`)
+  .concat(`${ARCHIVE} 1600w`)
+  .join(', ');
+// The photo is cropped to fill its frame, so on phones it is drawn wider than the screen.
+const ARCHIVE_SIZES = '(max-width: 900px) 134vw, 75vw';
 
 function smoothTo(id: string) {
   const el = document.getElementById(id);
@@ -92,6 +98,10 @@ export default function HeroSection() {
               ref={imgRef}
               className="hero-photo-img"
               src={ARCHIVE}
+              srcSet={ARCHIVE_SET}
+              sizes={ARCHIVE_SIZES}
+              width={1600}
+              height={893}
               alt="Landmark District, archival photograph"
               fetchPriority="high"
             />
